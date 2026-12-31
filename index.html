@@ -43,6 +43,11 @@
     --divider: rgba(255, 255, 255, .11);
     --avatar-ring: rgba(255, 255, 255, .72);
     --shadow-soft: 0 10px 30px rgba(0, 0, 0, .35);
+    --cursor-dot: rgba(255, 255, 255, .86);
+    --cursor-ring: rgba(255, 255, 255, .5);
+    --cursor-default: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' width='10' height='10'%3E%3Ccircle cx='5' cy='5' r='4' fill='%23ffffff' stroke='%23000000' stroke-opacity='.35'/%3E%3C/svg%3E") 5 5, auto;
+    --cursor-pointer: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' width='10' height='10'%3E%3Ccircle cx='5' cy='5' r='4' fill='%23ffffff' stroke='%23000000' stroke-opacity='.35'/%3E%3C/svg%3E") 5 5, pointer;
+    --glow-color: rgba(156, 192, 255, .16);
   }
   [data-theme="light"] {
     color-scheme: light;
@@ -71,6 +76,9 @@
     --divider: rgba(28, 32, 48, .10);
     --avatar-ring: rgba(255, 255, 255, .95);
     --shadow-soft: 0 10px 28px rgba(30, 41, 90, .12);
+    --cursor-dot: rgba(28, 32, 48, .78);
+    --cursor-ring: rgba(28, 32, 48, .42);
+    --glow-color: rgba(37, 99, 235, .09);
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
@@ -86,7 +94,9 @@
     -webkit-font-smoothing: antialiased;
     transition: color .2s ease;
     overflow-x: hidden;
+    cursor: var(--cursor-default);
   }
+  body.is-loading { overflow: hidden; }
   ::selection { background: var(--accent-strong); }
   a { color: var(--accent); text-decoration: none; }
   button { font-family: inherit; }
@@ -112,10 +122,56 @@
   .glass {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
-    -webkit-backdrop-filter: blur(18px) saturate(1.35);
-    backdrop-filter: blur(18px) saturate(1.35);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
     box-shadow: var(--glass-shadow);
     border-radius: 20px;
+  }
+  /* Animate.css fill-mode both blocks hover transforms; release after animation */
+  .animate__animated { animation-fill-mode: backwards !important; }
+
+  /* Pointer-following soft highlight on glass cards */
+  .glow-fx {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .glow-fx::before {
+    content: "";
+    position: absolute; inset: 0; z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(340px circle at var(--glow-x, 50%) var(--glow-y, 50%), var(--glow-color), transparent 68%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .28s ease;
+  }
+  .glow-fx:hover::before { opacity: 1; }
+
+  /* Custom cursor (dot + trailing ring) */
+  .cursor-dot, .cursor-ring {
+    position: fixed; left: 0; top: 0;
+    pointer-events: none; z-index: 9999;
+    border-radius: 50%;
+    opacity: 0;
+    will-change: transform;
+    transition: opacity .18s ease, background-color .18s ease, border-color .18s ease;
+  }
+  .cursor-dot {
+    width: 10px; height: 10px; margin: -5px 0 0 -5px;
+    background: var(--cursor-dot);
+  }
+  .cursor-ring {
+    width: 30px; height: 30px; margin: -15px 0 0 -15px;
+    border: 1px solid var(--cursor-ring);
+  }
+  body.cursor-ready .cursor-dot, body.cursor-ready .cursor-ring { opacity: 1; }
+  .cursor-dot.is-hover { background: var(--accent); }
+  .cursor-ring.is-hover { border-color: var(--accent); background: var(--accent-soft); }
+  @media (hover: hover) and (pointer: fine) {
+    a, button, [role="button"], .ann, .post-card__link, .social-chip, .post-nav__item { cursor: var(--cursor-pointer); }
+  }
+  @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+    .cursor-dot, .cursor-ring { display: none !important; }
   }
 
   /* Floating glass navbar */
@@ -135,6 +191,11 @@
     -webkit-backdrop-filter: blur(20px) saturate(1.4);
     backdrop-filter: blur(20px) saturate(1.4);
     box-shadow: var(--glass-shadow);
+    transition: border-color .22s ease, background-color .22s ease, box-shadow .22s ease;
+  }
+  .navbar__inner:hover {
+    border-color: var(--glass-border-hover);
+    box-shadow: var(--glass-shadow), 0 0 0 1px var(--accent-soft);
   }
   .navbar__brand {
     display: inline-flex; align-items: center; gap: 9px;
@@ -146,7 +207,9 @@
     border: 2px solid var(--avatar-ring);
     box-shadow: 0 0 0 3px var(--accent-soft);
     background: var(--glass-hover);
+    transition: transform .55s cubic-bezier(.34, 1.56, .64, 1), border-color .2s ease;
   }
+  .navbar__avatar:hover { transform: rotate(360deg); }
   .navbar__name {
     font-family: "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Pacifico", cursive;
     font-size: 20px; font-weight: 600; letter-spacing: .01em; line-height: 1;
@@ -158,10 +221,11 @@
     height: 34px; padding: 0 12px; border-radius: 999px;
     color: var(--muted); font-size: 13.5px; font-weight: 500;
     text-decoration: none; white-space: nowrap;
-    transition: background .15s, color .15s;
+    transition: background .15s, color .15s, transform .18s ease;
   }
   .navbar__link i { font-size: 13px; }
-  .navbar__link:hover { background: var(--glass-hover); color: var(--fg); }
+  .navbar__link:hover { background: var(--glass-hover); color: var(--fg); transform: translateY(-1px); }
+  .navbar__link:active { transform: scale(.96); }
   .navbar__stat {
     display: inline-flex; align-items: center; gap: 7px;
     height: 34px; padding: 0 13px; border-radius: 999px;
@@ -176,10 +240,11 @@
     display: inline-flex; align-items: center; justify-content: center;
     width: 36px; height: 36px; flex: none; padding: 0;
     border: 1px solid transparent; border-radius: 50%;
-    background: transparent; color: var(--fg-variant); font-size: 15px; cursor: pointer;
-    transition: background .15s, color .15s, border-color .15s;
+    background: transparent; color: var(--fg-variant); font-size: 15px; cursor: var(--cursor-pointer);
+    transition: background .15s, color .15s, border-color .15s, transform .2s ease;
   }
-  .theme-btn:hover { background: var(--glass-hover); color: var(--fg); border-color: var(--glass-border); }
+  .theme-btn:hover { background: var(--glass-hover); color: var(--fg); border-color: var(--glass-border); transform: scale(1.06) rotate(12deg); }
+  .theme-btn:active { transform: scale(.92); }
   .theme-btn:focus-visible, .navbar__brand:focus-visible, .navbar__link:focus-visible {
     outline: 2px solid var(--accent); outline-offset: 2px;
   }
@@ -192,6 +257,13 @@
     .navbar__stat { display: none; }
   }
 
+  @font-face {
+    font-family: "Pacifico";
+    src: url("assets/vendor/font/Pacifico-Regular.ttf") format("truetype");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+  }
   .home {
     max-width: 1120px; margin: 0 auto; padding: 30px 24px 72px;
     display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 26px;
@@ -214,7 +286,7 @@
   @media (max-width: 900px) {
     .home-side { position: static; }
   }
-  @media (max-height: 640px) {
+  @media (max-height: 760px) {
     .home-side { position: static; }
   }
 
@@ -276,7 +348,11 @@
     color: var(--fg);
     overflow-wrap: anywhere;
   }
-  .profile__sub { margin: 5px 0 0; font-size: 12.5px; color: var(--muted); letter-spacing: .04em; }
+  .profile__sub {
+    margin: 5px 0 0;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12.5px; color: var(--muted); letter-spacing: .01em;
+  }
 
   .profile__intro {
     position: relative; margin: 0 0 20px; padding: 16px 16px 16px 18px;
@@ -287,8 +363,12 @@
   .profile__intro .quote-ico { position: absolute; color: var(--accent); opacity: .55; font-size: 16px; }
   .profile__intro .quote-ico.left { top: 10px; left: 10px; }
   .profile__intro .quote-ico.right { bottom: 8px; right: 12px; }
-  .profile__intro-text { margin: 0; padding: 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .profile__intro-text:empty::before { content: "这个家伙很懒，还没有写自我介绍。"; color: var(--faint); }
+  .profile__intro-text {
+    margin: 0; padding: 0 6px; white-space: pre-wrap; overflow-wrap: anywhere;
+    font-family: "Pacifico", "Segoe Script", "PingFang SC", "Microsoft YaHei", cursive;
+    font-size: 17px; line-height: 1.65;
+  }
+  .profile__intro-text:empty::before { content: "这个家伙很懒，还没有写个性签名。"; color: var(--faint); }
 
   .profile__socials { display: flex; flex-wrap: wrap; gap: 8px; }
   .social-chip {
@@ -359,15 +439,162 @@
   .post-card.is-recent { border-color: rgba(52, 211, 153, .5); }
   [data-theme="light"] .post-card.is-recent { border-color: rgba(5, 150, 105, .45); }
 
+  /* Daily saying card */
+  .saying-card {
+    padding: 16px 20px 18px;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+  }
+  .saying-card__head {
+    position: relative; z-index: 1;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 8px;
+  }
+  .saying-card__label {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 13px; font-weight: 650; color: var(--fg);
+  }
+  .saying-card__label i { color: var(--accent); font-size: 12px; }
+  .saying-card__date { font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .saying-card__text {
+    position: relative; z-index: 1; margin: 0;
+    font-size: 13.5px; line-height: 1.8; color: var(--fg-variant);
+    overflow-wrap: anywhere;
+  }
+  .saying-card__deco {
+    position: absolute; right: 14px; bottom: 4px; z-index: 0;
+    font-size: 44px; line-height: 1; color: var(--accent); opacity: .09;
+    pointer-events: none; transform: rotate(-8deg);
+  }
+  @media (max-width: 560px) {
+    .saying-card { padding: 14px 16px 16px; }
+  }
+
+  /* Interactive glass feedback */
+  .profile, .time-card, .saying-card, .post-card {
+    transition: transform .24s cubic-bezier(.22,.61,.36,1), border-color .24s ease, background-color .24s ease, box-shadow .24s ease;
+  }
+  .social-chip i { transition: transform .22s cubic-bezier(.34, 1.56, .64, 1); }
+  .tag { transition: transform .18s ease, background-color .18s ease, border-color .18s ease; }
+  .profile__avatar { transition: transform .55s cubic-bezier(.34, 1.56, .64, 1), border-color .2s ease; }
+  @media (hover: hover) and (pointer: fine) {
+    .profile:hover, .time-card:hover, .saying-card:hover, .post-card:hover {
+      transform: translateY(-3px) scale(1.01);
+      border-color: var(--glass-border-hover);
+      background-color: var(--glass-bg-strong);
+      box-shadow: var(--glass-shadow), 0 10px 30px var(--accent-soft);
+    }
+    .profile__avatar:hover { transform: rotate(360deg); }
+    .social-chip:hover {
+      transform: translateY(-2px) scale(1.035);
+      border-color: var(--glass-border-hover);
+      background: var(--glass-hover);
+      color: var(--fg);
+      box-shadow: 0 8px 22px var(--accent-soft);
+    }
+    .social-chip:hover i { transform: scale(1.15) rotate(-6deg); }
+    .tag:hover { transform: translateY(-1px); background: var(--accent-strong); }
+    .tag.neutral:hover { background: var(--glass-hover); }
+  }
+  .profile:active, .time-card:active, .saying-card:active, .post-card:active { transform: translateY(-1px) scale(.985); transition-duration: .1s; }
+  .social-chip:active { transform: scale(.96); transition-duration: .1s; }
+  .post-card.is-recent:hover { border-color: rgba(52, 211, 153, .5); }
+  [data-theme="light"] .post-card.is-recent:hover { border-color: rgba(5, 150, 105, .45); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .profile, .time-card, .saying-card, .post-card, .social-chip, .social-chip i, .tag, .profile__avatar { transition: none !important; }
+    .profile:hover, .time-card:hover, .saying-card:hover, .post-card:hover, .profile:active, .time-card:active, .saying-card:active, .post-card:active, .profile__avatar:hover, .social-chip:hover, .social-chip:hover i, .social-chip:active, .tag:hover { transform: none !important; }
+    .glow-fx::before { display: none !important; }
+  }
+
+  /* Splash loading animation */
+  .loading-box { position: fixed; inset: 0; z-index: 9000; overflow: hidden; }
+  .loading-box.loaded { pointer-events: none; }
+  .loading-bg {
+    position: fixed; top: 0; width: 50%; height: 100%; z-index: 9001;
+    background: rgba(18, 22, 36, .84);
+    -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+    transition: transform .72s cubic-bezier(.65, .05, .36, 1);
+    will-change: transform;
+  }
+  [data-theme="light"] .loading-bg { background: rgba(244, 247, 253, .88); }
+  .loading-left-bg { left: 0; }
+  .loading-right-bg { right: 0; }
+  .loading-box.loaded .loading-left-bg { transform: translateX(-101%); }
+  .loading-box.loaded .loading-right-bg { transform: translateX(101%); }
+  .loading-inner {
+    position: fixed; inset: 0; z-index: 9002;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px;
+    transition: opacity .32s ease, transform .4s ease;
+  }
+  .loading-box.loaded .loading-inner { opacity: 0; transform: scale(.94); pointer-events: none; }
+  .loading-loader {
+    position: relative; width: 64px; height: 64px; border-radius: 50%;
+    perspective: 800px;
+  }
+  .loading-loader .inner {
+    position: absolute; box-sizing: border-box; width: 100%; height: 100%;
+    border-radius: 50%;
+  }
+  .loading-loader .inner.one { animation: loading-rotate-one 1s linear infinite; border-bottom: 3px solid var(--accent); }
+  .loading-loader .inner.two { animation: loading-rotate-two 1s linear infinite; border-right: 3px solid var(--accent-2); }
+  .loading-loader .inner.three { animation: loading-rotate-three 1s linear infinite; border-top: 3px solid var(--accent); }
+  @keyframes loading-rotate-one {
+    0% { transform: rotateX(35deg) rotateY(-45deg) rotateZ(0deg); }
+    100% { transform: rotateX(35deg) rotateY(-45deg) rotateZ(360deg); }
+  }
+  @keyframes loading-rotate-two {
+    0% { transform: rotateX(50deg) rotateY(10deg) rotateZ(0deg); }
+    100% { transform: rotateX(50deg) rotateY(10deg) rotateZ(360deg); }
+  }
+  @keyframes loading-rotate-three {
+    0% { transform: rotateX(35deg) rotateY(55deg) rotateZ(0deg); }
+    100% { transform: rotateX(35deg) rotateY(55deg) rotateZ(360deg); }
+  }
+  .loading-word { text-align: center; color: var(--fg); }
+  .loading-title { margin: 0 0 6px; font-size: 20px; font-weight: 650; letter-spacing: .02em; line-height: 1.4; }
+  .loading-sub { margin: 0; font-size: 13px; color: var(--muted); }
+  .loading-dots i {
+    display: inline-block; font-style: normal;
+    animation: loading-dot 1.2s ease-in-out infinite;
+  }
+  .loading-dots i:nth-child(2) { animation-delay: .15s; }
+  .loading-dots i:nth-child(3) { animation-delay: .3s; }
+  @keyframes loading-dot {
+    0%, 80%, 100% { opacity: .25; transform: translateY(0); }
+    40% { opacity: 1; transform: translateY(-3px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loading-box { display: none !important; }
+  }
+
 </style>
+<noscript><style>#loading-box{display:none !important}</style></noscript>
 </head>
 <body>
+<div class="loading-box" id="loading-box" aria-hidden="true">
+  <div class="loading-bg loading-left-bg"></div>
+  <div class="loading-bg loading-right-bg"></div>
+  <div class="loading-inner">
+    <div class="loading-loader" aria-hidden="true">
+      <div class="inner one"></div>
+      <div class="inner two"></div>
+      <div class="inner three"></div>
+    </div>
+    <div class="loading-word">
+      <p class="loading-title">zcygod 的博客</p>
+      <p class="loading-sub">正在准备你的页面<span class="loading-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></p>
+    </div>
+  </div>
+</div>
 <div class="site-bg has-image" style="--bg-image: url('assets/bg-1798723350.jpg')"></div><div class="site-overlay"></div>
+<div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+<div class="cursor-ring" id="cursor-ring" aria-hidden="true"></div>
 <header class="navbar">
   <div class="navbar__inner">
     <a class="navbar__brand" href="index.html">
       <img class="navbar__avatar" src="https://q1.qlogo.cn/g?b=qq&amp;nk=3208287369&amp;s=100" alt="Sleepy" onerror="this.style.display='none'">
-      <span class="navbar__name">Sleepy</span>
+      <span class="navbar__name">zcygod 的博客</span>
     </a>
     <span class="navbar__spacer"></span><span class="navbar__stat"><i class="fa-solid fa-feather-pointed"></i><span>共 <strong>4</strong> 篇文章</span><span class="navbar__stat-dot">·</span><span>最近更新 2026-12-31</span></span>
     <button type="button" class="theme-btn" id="theme-toggle" title="切换主题" aria-label="切换主题">
@@ -377,7 +604,7 @@
 </header>
 <main class="home">
   <div class="home-side">
-    <section class="profile glass animate__animated animate__fadeInLeft" id="profile">
+    <section class="profile glass glow-fx animate__animated animate__fadeInLeft" id="profile">
       <div class="profile__head">
         <div class="profile__avatar-wrap">
           <img class="profile__avatar" src="https://q1.qlogo.cn/g?b=qq&amp;nk=3208287369&amp;s=100" alt="Sleepy" onerror="this.style.display='none'">
@@ -395,7 +622,7 @@
       <div class="profile__socials"><a class="social-chip" href="https://github.com/zcygod1337" target="_blank" rel="noopener noreferrer" title="GitHub"><i class="fa-brands fa-github"></i><span class="social-chip__label">GitHub</span></a><a class="social-chip" href="https://wpa.qq.com/msgrd?v=3&amp;uin=3208287369&amp;site=qq&amp;menu=yes" target="_blank" rel="noopener noreferrer" title="QQ"><i class="fa-brands fa-qq"></i><span class="social-chip__label">QQ</span></a><a class="social-chip" href="mailto:3208287369@qq.com" target="_blank" rel="noopener noreferrer" title="邮箱"><i class="fa-solid fa-envelope"></i><span class="social-chip__label">邮箱</span></a><a class="social-chip" href="https://x.com/Art1st_zcygod" target="_blank" rel="noopener noreferrer" title="X"><i class="fa-brands fa-x-twitter"></i><span class="social-chip__label">X</span></a><a class="social-chip" href="https://music.163.com/#/user/home?id=12826887359" target="_blank" rel="noopener noreferrer" title="网易云"><i class="fa-solid fa-music"></i><span class="social-chip__label">网易云</span></a><a class="social-chip" href="https://space.bilibili.com/1800972549?spm_id_from=333.1007.0.0" target="_blank" rel="noopener noreferrer" title="B站"><i class="fa-brands fa-bilibili"></i><span class="social-chip__label">B站</span></a></div>
     </section>
 
-    <section class="time-card glass animate__animated animate__fadeInUp" id="time-card" aria-label="时间">
+    <section class="time-card glass glow-fx animate__animated animate__fadeInUp" id="time-card" aria-label="时间">
       <div class="time-card__clock" id="time-clock">--:--:--</div>
       <div class="time-card__date"><i class="fa-regular fa-clock"></i><span id="time-date">--</span></div>
       <div class="time-card__bars">
@@ -409,6 +636,15 @@
         </div>
       </div>
     </section>
+
+    <section class="saying-card glass glow-fx animate__animated animate__fadeInUp" id="saying-card" aria-label="每日一言">
+      <div class="saying-card__head">
+        <span class="saying-card__label"><i class="fa-solid fa-quote-left"></i>每日一言</span>
+        <span class="saying-card__date" id="saying-date"></span>
+      </div>
+      <p class="saying-card__text" id="saying-text">正在加载今日一言…</p>
+      <i class="fa-solid fa-quote-right saying-card__deco" aria-hidden="true"></i>
+    </section>
   </div>
 
   <section class="articles" id="articles">
@@ -418,10 +654,10 @@
       <span class="count">4</span>
     </div>
     <ul class="post-list">
-<li class="post-card animate__animated animate__fadeInUp" data-slug="p12245-题解-并查集" style="animation-delay:0.00s"><a class="post-card__link" href="articles/p12245-题解-并查集.html"><div class="post-card__top"><h2 class="post-card__title">P12245 题解 | 并查集</h2><time class="post-card__date"><i class="fa-regular fa-calendar"></i>2025-10-14</time></div><p class="post-card__summary">并查集 Luogu OJ P3367 【模板】并查集题解 并查集被很多OIer认为是最简洁而优雅的数据结构之一，主要用于解决一些元素分组的问题。它管理一系列不相交的集合，并支持合并和查询 思路:我们可以建一颗树， 查询就…</p><div class="post-card__meta"><span class="tag recent-tag" hidden><i class="fa-solid fa-bookmark"></i>最近阅读</span></div></a></li>
-<li class="post-card animate__animated animate__fadeInUp" data-slug="极域课堂-windows文件名长度漏洞" style="animation-delay:0.07s"><a class="post-card__link" href="articles/极域课堂-windows文件名长度漏洞.html"><div class="post-card__top"><h2 class="post-card__title">极域课堂 windows文件名长度漏洞</h2><time class="post-card__date"><i class="fa-regular fa-calendar"></i>2025-09-27</time></div><p class="post-card__summary">本思路适用windows7 系统因为好像windows10以后没有文件名限制了 先说思路：因为windows 7的默认最长文件名长度为260，而这个长度，是带目录的长度，比如你放在C:\1111.txt的文件名长度应该是…</p><div class="post-card__meta"><span class="tag recent-tag" hidden><i class="fa-solid fa-bookmark"></i>最近阅读</span></div></a></li>
-<li class="post-card animate__animated animate__fadeInUp" data-slug="b2075题解" style="animation-delay:0.14s"><a class="post-card__link" href="articles/b2075题解.html"><div class="post-card__top"><h2 class="post-card__title">B2075题解</h2><time class="post-card__date"><i class="fa-regular fa-calendar"></i>2025-01-25</time></div><p class="post-card__summary">解题思路 由于我们只需要 a^b 的最后三位数，因此可以使用模运算的性质 具体步骤如下： 初始化结果为 1。 循环 b 次，每次将结果乘以 a 并取模 1000 取后三位 。 代码实现 cpp include &lt;iost…</p><div class="post-card__meta"><span class="tag recent-tag" hidden><i class="fa-solid fa-bookmark"></i>最近阅读</span></div></a></li>
-<li class="post-card animate__animated animate__fadeInUp" data-slug="未命名文章" style="animation-delay:0.21s"><a class="post-card__link" href="articles/未命名文章.html"><div class="post-card__top"><h2 class="post-card__title">P2010题解</h2><time class="post-card__date"><i class="fa-regular fa-calendar"></i>2025-01-14</time></div><p class="post-card__summary">回文日期，题解 思路 这道题其实可以用模拟和字符串做，大体思路就是模拟每一天然后判断是否是回文 回文数的判断方法有很多，我选择了使用string这种方法（先翻转然后看看是不是和原来的字符串一样，不一样则返回false），…</p><div class="post-card__meta"><span class="tag recent-tag" hidden><i class="fa-solid fa-bookmark"></i>最近阅读</span></div></a></li>
+<li class="post-card glow-fx animate__animated animate__fadeInUp" data-slug="p12245-题解-并查集" style="animation-delay:0.00s"><a class="post-card__link" href="articles/p12245-题解-并查集.html"><div class="post-card__top"><h2 class="post-card__title">P12245 题解 | 并查集</h2><time class="post-card__date"><i class="fa-regular fa-calendar"></i>2025-10-14</time></div><p class="post-card__summary">并查集 Luogu OJ P3367 【模板】并查集题解 并查集被很多OIer认为是最简洁而优雅的数据结构之一，主要用于解决一些元素分组的问题。它管理一系列不相交的集合，并支持合并和查询 思路:我们可以建一颗树， 查询就…</p><div class="post-card__meta"><span class="tag recent-tag" hidden><i class="fa-solid fa-bookmark"></i>最近阅读</span></div></a></li>
+<li class="post-card glow-fx animate__animated animate__fadeInUp" data-slug="极域课堂-windows文件名长度漏洞" style="animation-delay:0.07s"><a class="post-card__link" href="articles/极域课堂-windows文件名长度漏洞.html"><div class="post-card__top"><h2 class="post-card__title">极域课堂 windows文件名长度漏洞</h2><time class="post-card__date"><i class="fa-regular fa-calendar"></i>2025-09-27</time></div><p class="post-card__summary">本思路适用windows7 系统因为好像windows10以后没有文件名限制了 先说思路：因为windows 7的默认最长文件名长度为260，而这个长度，是带目录的长度，比如你放在C:\1111.txt的文件名长度应该是…</p><div class="post-card__meta"><span class="tag recent-tag" hidden><i class="fa-solid fa-bookmark"></i>最近阅读</span></div></a></li>
+<li class="post-card glow-fx animate__animated animate__fadeInUp" data-slug="b2075题解" style="animation-delay:0.14s"><a class="post-card__link" href="articles/b2075题解.html"><div class="post-card__top"><h2 class="post-card__title">B2075题解</h2><time class="post-card__date"><i class="fa-regular fa-calendar"></i>2025-01-25</time></div><p class="post-card__summary">解题思路 由于我们只需要 a^b 的最后三位数，因此可以使用模运算的性质 具体步骤如下： 初始化结果为 1。 循环 b 次，每次将结果乘以 a 并取模 1000 取后三位 。 代码实现 cpp include &lt;iost…</p><div class="post-card__meta"><span class="tag recent-tag" hidden><i class="fa-solid fa-bookmark"></i>最近阅读</span></div></a></li>
+<li class="post-card glow-fx animate__animated animate__fadeInUp" data-slug="未命名文章" style="animation-delay:0.21s"><a class="post-card__link" href="articles/未命名文章.html"><div class="post-card__top"><h2 class="post-card__title">P2010题解</h2><time class="post-card__date"><i class="fa-regular fa-calendar"></i>2025-01-14</time></div><p class="post-card__summary">回文日期，题解 思路 这道题其实可以用模拟和字符串做，大体思路就是模拟每一天然后判断是否是回文 回文数的判断方法有很多，我选择了使用string这种方法（先翻转然后看看是不是和原来的字符串一样，不一样则返回false），…</p><div class="post-card__meta"><span class="tag recent-tag" hidden><i class="fa-solid fa-bookmark"></i>最近阅读</span></div></a></li>
 </ul>
   </section>
 </main>
@@ -479,6 +715,57 @@
   setInterval(tick, 1000);
 })();
 (function(){
+  var textEl = document.getElementById('saying-text');
+  var dateEl = document.getElementById('saying-date');
+  if (!textEl) return;
+  var FALLBACK = [
+    '生活明朗，万物可爱。',
+    '保持热爱，奔赴山海。',
+    '慢慢来，比较快。',
+    '日拱一卒，功不唐捐。',
+    '心之所向，素履以往。',
+    '所有的坚持，终将照亮来路。',
+    '认真生活，就能找到被人生偷藏起来的糖果。',
+    '愿你有前进一寸的勇气，亦有后退一尺的从容。'
+  ];
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function dateLabel(str) {
+    var p = str.split('-');
+    return Number(p[1]) + '月' + Number(p[2]) + '日';
+  }
+  function fallbackFor(key) {
+    var h = 0;
+    for (var i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
+    return FALLBACK[h % FALLBACK.length];
+  }
+  var today = todayStr();
+  if (dateEl) dateEl.textContent = dateLabel(today);
+  var cache = null;
+  try { cache = JSON.parse(localStorage.getItem('blog-daily-saying') || 'null'); } catch (e) {}
+  if (cache && cache.date === today && cache.text) {
+    textEl.textContent = cache.text;
+    return;
+  }
+  textEl.textContent = (cache && cache.text) ? cache.text : fallbackFor(today);
+  if (!window.fetch) return;
+  var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  var timer = controller ? setTimeout(function() { controller.abort(); }, 6000) : null;
+  fetch('https://uapis.cn/api/v1/saying', controller ? { signal: controller.signal, cache: 'no-store' } : { cache: 'no-store' })
+    .then(function(r) { if (!r.ok) throw new Error('bad status'); return r.json(); })
+    .then(function(data) {
+      var text = data && typeof data.text === 'string' ? data.text.trim() : '';
+      if (!text) return;
+      textEl.textContent = text;
+      try { localStorage.setItem('blog-daily-saying', JSON.stringify({ date: today, text: text })); } catch (e) {}
+    })
+    .catch(function() {})
+    .then(function() { if (timer) clearTimeout(timer); });
+})();
+(function(){
   var last = null;
   try { last = JSON.parse(localStorage.getItem('blog-last-read') || 'null'); } catch (e) {}
   if (!last || !last.slug) return;
@@ -494,6 +781,114 @@
     }
   });
 })();
+(function(){
+  var box = document.getElementById('loading-box');
+  if (!box) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (box.parentNode) box.parentNode.removeChild(box);
+    return;
+  }
+  var body = document.body;
+  var start = Date.now();
+  var minShow = 650;
+  var finished = false;
+  body.classList.add('is-loading');
+  function finish() {
+    if (finished) return;
+    finished = true;
+    box.classList.add('loaded');
+    body.classList.remove('is-loading');
+    window.setTimeout(function() { if (box && box.parentNode) box.parentNode.removeChild(box); }, 950);
+  }
+  window.addEventListener('pageshow', function(e) { if (e.persisted) finish(); });
+  function onReady() {
+    var wait = Math.max(0, minShow - (Date.now() - start));
+    window.setTimeout(finish, wait);
+  }
+  if (document.readyState === 'complete') onReady();
+  else window.addEventListener('load', onReady, { once: true });
+  window.setTimeout(finish, 4500);
+})();
+</script>
+<script>
+
+(function(){
+  var fine = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!fine || reduced) return;
+
+  /* Card glow following the pointer */
+  var glowCard = null, glowX = 0, glowY = 0, glowRaf = 0;
+  document.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'touch') return;
+    var card = e.target && e.target.closest ? e.target.closest('.glow-fx') : null;
+    if (!card) return;
+    var r = card.getBoundingClientRect();
+    glowCard = card;
+    glowX = e.clientX - r.left;
+    glowY = e.clientY - r.top;
+    if (!glowRaf) {
+      glowRaf = window.requestAnimationFrame(function(){
+        glowRaf = 0;
+        if (!glowCard) return;
+        glowCard.style.setProperty('--glow-x', glowX + 'px');
+        glowCard.style.setProperty('--glow-y', glowY + 'px');
+      });
+    }
+  }, { passive: true });
+
+  /* Custom cursor: dot follows immediately, ring trails smoothly */
+  var dot = document.getElementById('cursor-dot');
+  var ring = document.getElementById('cursor-ring');
+  if (!dot || !ring) return;
+  var targetX = window.innerWidth / 2, targetY = window.innerHeight / 2;
+  var ringX = targetX, ringY = targetY;
+  var active = false, shown = false, raf = 0;
+  var interactiveSel = 'a, button, [role="button"], .ann, .post-card, .social-chip, .post-nav__item, .toc__link';
+  function frame(){
+    raf = 0;
+    if (!active) return;
+    ringX += (targetX - ringX) * 0.32;
+    ringY += (targetY - ringY) * 0.32;
+    if (Math.abs(targetX - ringX) < 0.15) ringX = targetX;
+    if (Math.abs(targetY - ringY) < 0.15) ringY = targetY;
+    dot.style.transform = 'translate3d(' + targetX + 'px,' + targetY + 'px,0)';
+    ring.style.transform = 'translate3d(' + ringX + 'px,' + ringY + 'px,0)';
+    if (ringX !== targetX || ringY !== targetY) raf = window.requestAnimationFrame(frame);
+  }
+  function show(){
+    if (shown) return;
+    shown = true;
+    document.body.classList.add('cursor-ready');
+  }
+  function hide(){
+    active = false;
+    shown = false;
+    if (raf) { window.cancelAnimationFrame(raf); raf = 0; }
+    document.body.classList.remove('cursor-ready');
+    ring.classList.remove('is-hover');
+    dot.classList.remove('is-hover');
+  }
+  document.addEventListener('pointermove', function(e){
+    if (e.pointerType === 'touch') return;
+    targetX = e.clientX;
+    targetY = e.clientY;
+    if (!active) {
+      active = true;
+      ringX = targetX;
+      ringY = targetY;
+    }
+    if (!raf) raf = window.requestAnimationFrame(frame);
+    show();
+    var hot = e.target && e.target.closest ? e.target.closest(interactiveSel) : null;
+    ring.classList.toggle('is-hover', !!hot);
+    dot.classList.toggle('is-hover', !!hot);
+  }, { passive: true });
+  document.addEventListener('mouseleave', hide);
+  document.documentElement.addEventListener('mouseleave', hide);
+  window.addEventListener('blur', hide);
+})();
+
 </script>
 </body>
 </html>
