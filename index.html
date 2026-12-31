@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>zcygod 的博客</title>
+<script>
+(function(){
+  try {
+    var t = localStorage.getItem('blog-theme');
+    document.documentElement.setAttribute('data-theme', t === 'light' ? 'light' : 'dark');
+  } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+})();
+</script>
+<link rel="stylesheet" href="assets/vendor/normalize/normalize.min.css">
+<link rel="stylesheet" href="assets/vendor/animate/animate.min.css">
+<link rel="stylesheet" href="assets/vendor/fontawesome/css/all.min.css">
+<style>
+  :root, [data-theme="dark"] {
+    color-scheme: dark;
+    --bg-fallback: linear-gradient(135deg, #0b1020 0%, #131a2e 48%, #1a1030 100%);
+    --page-overlay: linear-gradient(160deg, rgba(8, 11, 20, .80), rgba(12, 16, 30, .62) 48%, rgba(18, 10, 30, .80));
+    --bg-filter: blur(10px) saturate(1.15) brightness(.68);
+    --glass-bg: rgba(20, 24, 38, .52);
+    --glass-bg-strong: rgba(20, 24, 38, .68);
+    --glass-border: rgba(255, 255, 255, .13);
+    --glass-border-hover: rgba(171, 199, 255, .48);
+    --glass-hover: rgba(255, 255, 255, .09);
+    --glass-shadow: 0 18px 50px rgba(0, 0, 0, .45), 0 2px 8px rgba(0, 0, 0, .3);
+    --fg: #eef1f8;
+    --fg-variant: rgba(238, 241, 248, .84);
+    --muted: rgba(238, 241, 248, .64);
+    --faint: rgba(238, 241, 248, .44);
+    --border: rgba(255, 255, 255, .13);
+    --accent: #9cc0ff;
+    --accent-2: #c4a7ff;
+    --accent-fg: #05214d;
+    --accent-soft: rgba(156, 192, 255, .14);
+    --accent-strong: rgba(156, 192, 255, .24);
+    --accent-line: #7db4ff;
+    --code-bg: rgba(8, 11, 20, .55);
+    --inline-code-bg: rgba(255, 255, 255, .10);
+    --divider: rgba(255, 255, 255, .11);
+    --avatar-ring: rgba(255, 255, 255, .72);
+    --shadow-soft: 0 10px 30px rgba(0, 0, 0, .35);
+  }
+  [data-theme="light"] {
+    color-scheme: light;
+    --bg-fallback: linear-gradient(135deg, #e9efff 0%, #f8f9fd 48%, #f2ecff 100%);
+    --page-overlay: linear-gradient(160deg, rgba(252, 253, 255, .84), rgba(244, 247, 253, .68) 48%, rgba(252, 247, 255, .84));
+    --bg-filter: blur(10px) saturate(1.08) brightness(1.02);
+    --glass-bg: rgba(255, 255, 255, .58);
+    --glass-bg-strong: rgba(255, 255, 255, .76);
+    --glass-border: rgba(255, 255, 255, .85);
+    --glass-border-hover: rgba(37, 99, 235, .42);
+    --glass-hover: rgba(37, 99, 235, .08);
+    --glass-shadow: 0 18px 44px rgba(30, 41, 90, .16), 0 2px 8px rgba(30, 41, 90, .06);
+    --fg: #1c2030;
+    --fg-variant: #353b4d;
+    --muted: rgba(28, 32, 48, .64);
+    --faint: rgba(28, 32, 48, .44);
+    --border: rgba(28, 32, 48, .12);
+    --accent: #2563eb;
+    --accent-2: #7c3aed;
+    --accent-fg: #ffffff;
+    --accent-soft: rgba(37, 99, 235, .10);
+    --accent-strong: rgba(37, 99, 235, .18);
+    --accent-line: #2563eb;
+    --code-bg: rgba(241, 244, 250, .85);
+    --inline-code-bg: rgba(28, 32, 48, .07);
+    --divider: rgba(28, 32, 48, .10);
+    --avatar-ring: rgba(255, 255, 255, .95);
+    --shadow-soft: 0 10px 28px rgba(30, 41, 90, .12);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg-fallback);
+    color: var(--fg);
+    font-family: "HarmonyOS Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 15.5px;
+    line-height: 1.78;
+    -webkit-font-smoothing: antialiased;
+    transition: color .2s ease;
+    overflow-x: hidden;
+  }
+  ::selection { background: var(--accent-strong); }
+  a { color: var(--accent); text-decoration: none; }
+  button { font-family: inherit; }
+
+  /* Frosted full-screen backdrop layers */
+  .site-bg {
+    position: fixed; inset: -24px; z-index: -3;
+    background: var(--bg-fallback);
+    background-size: cover;
+    background-position: center;
+    filter: var(--bg-filter);
+    transform: scale(1.04);
+    transition: filter .25s ease;
+  }
+  .site-bg.has-image { background-image: var(--bg-image); }
+  .site-overlay {
+    position: fixed; inset: 0; z-index: -2;
+    background: var(--page-overlay);
+    pointer-events: none;
+  }
+
+  /* Glass utility */
+  .glass {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35);
+    backdrop-filter: blur(18px) saturate(1.35);
+    box-shadow: var(--glass-shadow);
+    border-radius: 20px;
+  }
+
+  /* Floating glass navbar */
+  .navbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; justify-content: center;
+    padding: 16px 16px 0;
+    pointer-events: none;
+  }
+  .navbar__inner {
+    pointer-events: auto;
+    display: flex; align-items: center; gap: 10px;
+    width: min(100%, 1120px); min-height: 54px; max-width: 100%; padding: 7px 10px 7px 8px;
+    border-radius: 999px;
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: var(--glass-shadow);
+  }
+  .navbar__brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--fg); text-decoration: none; white-space: nowrap;
+    padding-right: 4px;
+  }
+  .navbar__avatar {
+    width: 38px; height: 38px; border-radius: 50%; object-fit: cover; flex: none;
+    border: 2px solid var(--avatar-ring);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--glass-hover);
+  }
+  .navbar__name {
+    font-family: "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Pacifico", cursive;
+    font-size: 20px; font-weight: 600; letter-spacing: .01em; line-height: 1;
+  }
+  .navbar__sep { width: 1px; height: 22px; background: var(--divider); flex: none; }
+  .navbar__links { display: flex; align-items: center; gap: 2px; }
+  .navbar__link {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 12px; border-radius: 999px;
+    color: var(--muted); font-size: 13.5px; font-weight: 500;
+    text-decoration: none; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .navbar__link i { font-size: 13px; }
+  .navbar__link:hover { background: var(--glass-hover); color: var(--fg); }
+  .navbar__stat {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 34px; padding: 0 13px; border-radius: 999px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    color: var(--muted); font-size: 12.5px; white-space: nowrap;
+  }
+  .navbar__stat i { color: var(--accent); font-size: 12.5px; }
+  .navbar__stat strong { color: var(--fg-variant); font-weight: 600; }
+  .navbar__stat-dot { opacity: .45; }
+  .navbar__spacer { flex: 1 1 auto; min-width: 4px; }
+  .theme-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; flex: none; padding: 0;
+    border: 1px solid transparent; border-radius: 50%;
+    background: transparent; color: var(--fg-variant); font-size: 15px; cursor: pointer;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .theme-btn:hover { background: var(--glass-hover); color: var(--fg); border-color: var(--glass-border); }
+  .theme-btn:focus-visible, .navbar__brand:focus-visible, .navbar__link:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  @media (max-width: 560px) {
+    .navbar { padding: 10px 10px 0; }
+    .navbar__inner { height: 48px; min-height: 48px; padding: 5px 8px 5px 6px; gap: 6px; }
+    .navbar__avatar { width: 32px; height: 32px; }
+    .navbar__name { font-size: 17px; }
+    .navbar__link { padding: 0 9px; font-size: 13px; }
+    .navbar__stat { display: none; }
+  }
+
+  .home {
+    max-width: 1120px; margin: 0 auto; padding: 30px 24px 72px;
+    display: grid; grid-template-columns: 350px minmax(0, 1fr); gap: 26px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .home { grid-template-columns: minmax(0, 1fr); padding: 22px 16px 56px; gap: 18px; }
+  }
+  .home-side {
+    min-width: 0; display: flex; flex-direction: column; gap: 12px;
+    position: sticky; top: 86px;
+  }
+  /* 左侧两张卡片纵向堆叠：用更轻的阴影，避免两张卡的阴影叠出一大条黑边 */
+  .home-side .glass {
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .18), 0 1px 3px rgba(0, 0, 0, .12);
+  }
+  [data-theme="light"] .home-side .glass {
+    box-shadow: 0 6px 18px rgba(30, 41, 90, .09), 0 1px 3px rgba(30, 41, 90, .05);
+  }
+  @media (max-width: 900px) {
+    .home-side { position: static; }
+  }
+  @media (max-height: 640px) {
+    .home-side { position: static; }
+  }
+
+  /* Clock / time card */
+  .time-card {
+    padding: 16px 20px 18px;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
+  }
+  .time-card__date {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 3px;
+    font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums;
+  }
+  .time-card__date i { color: var(--accent); font-size: 12px; }
+  .time-card__clock {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 38px; font-weight: 700; letter-spacing: .02em; line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+    background: linear-gradient(135deg, var(--fg) 10%, var(--accent) 85%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .time-card__bars { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .time-bar__meta { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+  .time-bar__track {
+    height: 5px; border-radius: 999px; overflow: hidden;
+    background: var(--glass-bg); border: 1px solid var(--divider);
+  }
+  .time-bar__fill {
+    height: 100%; width: 0; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .4s ease;
+  }
+  .time-bar__fill--alt { background: linear-gradient(90deg, var(--accent-2), var(--accent)); }
+  @media (max-width: 560px) {
+    .time-card { padding: 14px 16px 16px; }
+    .time-card__clock { font-size: 32px; }
+    .time-card__bars { grid-template-columns: 1fr; gap: 10px; }
+  }
+
+  /* Profile card */
+  .profile {
+    padding: 28px 24px 24px;
+    background: var(--glass-bg-strong);
+  }
+  .profile__head { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .profile__avatar-wrap { position: relative; flex: none; }
+  .profile__avatar {
+    width: 82px; height: 82px; border-radius: 50%; object-fit: cover; display: block;
+    border: 3px solid var(--avatar-ring);
+    box-shadow: 0 0 0 5px var(--accent-soft), var(--shadow-soft);
+    background: var(--glass-hover);
+  }
+  .profile__name {
+    margin: 0;
+    font-family: "Segoe Script", "Bradley Hand", "Lucida Handwriting", "Pacifico", cursive;
+    font-size: 30px; font-weight: 600; line-height: 1.15; letter-spacing: .01em;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+  .profile__sub { margin: 5px 0 0; font-size: 12.5px; color: var(--muted); letter-spacing: .04em; }
+
+  .profile__intro {
+    position: relative; margin: 0 0 20px; padding: 16px 16px 16px 18px;
+    border-radius: 16px; background: var(--glass-bg); border: 1px solid var(--divider);
+    color: var(--fg-variant); font-size: 14px; line-height: 1.75;
+    overflow-wrap: anywhere;
+  }
+  .profile__intro .quote-ico { position: absolute; color: var(--accent); opacity: .55; font-size: 16px; }
+  .profile__intro .quote-ico.left { top: 10px; left: 10px; }
+  .profile__intro .quote-ico.right { bottom: 8px; right: 12px; }
+  .profile__intro-text { margin: 0; padding: 0 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .profile__intro-text:empty::before { content: "这个家伙很懒，还没有写自我介绍。"; color: var(--faint); }
+
+  .profile__socials { display: flex; flex-wrap: wrap; gap: 8px; }
+  .social-chip {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 36px; padding: 0 12px; border-radius: 999px;
+    background: var(--glass-bg); border: 1px solid var(--glass-border);
+    color: var(--fg-variant); font-size: 13px; font-weight: 500;
+    text-decoration: none; transition: transform .18s ease, border-color .18s ease, background .18s ease, color .18s ease;
+  }
+  .social-chip i { font-size: 15px; color: var(--accent); }
+  .social-chip:hover {
+    transform: translateY(-2px);
+    border-color: var(--glass-border-hover);
+    background: var(--glass-hover);
+    color: var(--fg);
+  }
+  .social-chip__label { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* Articles column */
+  .articles { min-width: 0; }
+  .section-head {
+    display: flex; align-items: center; gap: 9px;
+    margin: 4px 2px 14px; color: var(--fg-variant);
+    font-size: 15px; font-weight: 650; letter-spacing: .01em;
+  }
+  .section-head i { color: var(--accent); font-size: 15px; }
+  .section-head .count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 12px; font-weight: 600;
+  }
+  .post-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .post-card {
+    border-radius: 20px;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
+    box-shadow: var(--glass-shadow);
+    transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    overflow: hidden;
+  }
+  .post-card:hover { transform: translateY(-3px); border-color: var(--glass-border-hover); background: var(--glass-bg-strong); }
+  .post-card__link { display: block; padding: 20px 22px; color: inherit; text-decoration: none; }
+  .post-card__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .post-card__title { margin: 0; font-size: 18px; font-weight: 650; color: var(--fg); line-height: 1.4; }
+  .post-card:hover .post-card__title { color: var(--accent); }
+  .post-card__date { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .post-card__date i { font-size: 12px; }
+  .post-card__summary { margin: 8px 0 0; font-size: 13.5px; color: var(--muted); line-height: 1.65; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .post-card__meta { display: flex; align-items: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 24px; padding: 0 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+    font-size: 12px; font-weight: 500;
+  }
+  .tag.neutral { background: var(--glass-bg); color: var(--muted); border: 1px solid var(--divider); }
+  .empty {
+    padding: 48px 22px; text-align: center; color: var(--muted);
+    border-radius: 20px; border: 1px dashed var(--glass-border); background: var(--glass-bg);
+    font-size: 14px;
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  }
+  .empty i { display: block; font-size: 26px; color: var(--accent); opacity: .7; margin-bottom: 10px; }
+  .recent-tag { background: rgba(52, 211, 153, .16); color: #34d399; border: 1px solid rgba(52, 211, 153, .3); }
+  [data-theme="light"] .recent-tag { background: rgba(5, 150, 105, .10); color: #059669; border-color: rgba(5, 150, 105, .25); }
+  .post-card.is-recent { border-color: rgba(52, 211, 153, .5); }
+  [data-theme="light"] .post-card.is-recent { border-color: rgba(5, 150, 105, .45); }
+
+</style>
+</head>
+<body>
+<div class="site-bg has-image" style="--bg-image: url('assets/bg-1798723350.jpg')"></div><div class="site-overlay"></div>
+<header class="navbar">
+  <div class="navbar__inner">
+    <a class="navbar__brand" href="index.html">
+      <img class="navbar__avatar" src="https://q1.qlogo.cn/g?b=qq&amp;nk=3208287369&amp;s=100" alt="Sleepy" onerror="this.style.display='none'">
+      <span class="navbar__name">Sleepy</span>
+    </a>
+    <span class="navbar__spacer"></span><span class="navbar__stat"><i class="fa-solid fa-feather-pointed"></i><span>共 <strong>1</strong> 篇文章</span><span class="navbar__stat-dot">·</span><span>最近更新 2026-12-31</span></span>
+    <button type="button" class="theme-btn" id="theme-toggle" title="切换主题" aria-label="切换主题">
+      <i id="theme-icon" class="fa-solid fa-sun"></i>
+    </button>
+  </div>
+</header>
+<main class="home">
+  <div class="home-side">
+    <section class="profile glass animate__animated animate__fadeInLeft" id="profile">
+      <div class="profile__head">
+        <div class="profile__avatar-wrap">
+          <img class="profile__avatar" src="https://q1.qlogo.cn/g?b=qq&amp;nk=3208287369&amp;s=100" alt="Sleepy" onerror="this.style.display='none'">
+        </div>
+        <div>
+          <h1 class="profile__name">Sleepy</h1>
+          <p class="profile__sub">world.disconnect(me);</p>
+        </div>
+      </div>
+      <div class="profile__intro">
+        <i class="fa-solid fa-quote-left quote-ico left"></i>
+        <p class="profile__intro-text">By no means will i give up</p>
+        <i class="fa-solid fa-quote-right quote-ico right"></i>
+      </div>
+      <div class="profile__socials"><a class="social-chip" href="https://github.com/zcygod1337" target="_blank" rel="noopener noreferrer" title="GitHub"><i class="fa-brands fa-github"></i><span class="social-chip__label">GitHub</span></a><a class="social-chip" href="https://wpa.qq.com/msgrd?v=3&amp;uin=3208287369&amp;site=qq&amp;menu=yes" target="_blank" rel="noopener noreferrer" title="QQ"><i class="fa-brands fa-qq"></i><span class="social-chip__label">QQ</span></a><a class="social-chip" href="mailto:3208287369@qq.com" target="_blank" rel="noopener noreferrer" title="邮箱"><i class="fa-solid fa-envelope"></i><span class="social-chip__label">邮箱</span></a><a class="social-chip" href="https://x.com/Art1st_zcygod" target="_blank" rel="noopener noreferrer" title="X"><i class="fa-brands fa-x-twitter"></i><span class="social-chip__label">X</span></a><a class="social-chip" href="https://music.163.com/#/user/home?id=12826887359" target="_blank" rel="noopener noreferrer" title="网易云"><i class="fa-solid fa-music"></i><span class="social-chip__label">网易云</span></a><a class="social-chip" href="https://space.bilibili.com/1800972549?spm_id_from=333.1007.0.0" target="_blank" rel="noopener noreferrer" title="B站"><i class="fa-brands fa-bilibili"></i><span class="social-chip__label">B站</span></a></div>
+    </section>
+
+    <section class="time-card glass animate__animated animate__fadeInUp" id="time-card" aria-label="时间">
+      <div class="time-card__clock" id="time-clock">--:--:--</div>
+      <div class="time-card__date"><i class="fa-regular fa-clock"></i><span id="time-date">--</span></div>
+      <div class="time-card__bars">
+        <div class="time-bar">
+          <div class="time-bar__meta"><span>今日已过</span><span id="day-pct">0%</span></div>
+          <div class="time-bar__track"><div class="time-bar__fill" id="day-fill"></div></div>
+        </div>
+        <div class="time-bar">
+          <div class="time-bar__meta"><span>今年已过</span><span id="year-pct">0%</span></div>
+          <div class="time-bar__track"><div class="time-bar__fill time-bar__fill--alt" id="year-fill"></div></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="articles" id="articles">
+    <div class="section-head">
+      <i class="fa-solid fa-feather-pointed"></i>
+      <span>文章</span>
+      <span class="count">1</span>
+    </div>
+    <ul class="post-list">
+<li class="post-card animate__animated animate__fadeInUp" data-slug="未命名文章" style="animation-delay:0.00s"><a class="post-card__link" href="articles/未命名文章.html"><div class="post-card__top"><h2 class="post-card__title">P2010题解</h2><time class="post-card__date"><i class="fa-regular fa-calendar"></i>2025-01-14</time></div><p class="post-card__summary">回文日期，题解 思路 这道题其实可以用模拟和字符串做，大体思路就是模拟每一天然后判断是否是回文 回文数的判断方法有很多，我选择了使用string这种方法（先翻转然后看看是不是和原来的字符串一样，不一样则返回false），…</p><div class="post-card__meta"><span class="tag recent-tag" hidden><i class="fa-solid fa-bookmark"></i>最近阅读</span></div></a></li>
+</ul>
+  </section>
+</main>
+<script>
+
+(function(){
+  var btn = document.getElementById('theme-toggle');
+  var icon = document.getElementById('theme-icon');
+  function sync() {
+    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    if (icon) {
+      icon.className = cur === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+    if (btn) {
+      btn.setAttribute('title', cur === 'dark' ? '切换到浅色主题' : '切换到暗色主题');
+      btn.setAttribute('aria-label', cur === 'dark' ? '切换到浅色主题' : '切换到暗色主题');
+    }
+  }
+  sync();
+  if (btn) btn.addEventListener('click', function(){
+    var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    var next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('blog-theme', next); } catch (e) {}
+    sync();
+  });
+})();
+
+(function(){
+  var clock = document.getElementById('time-clock');
+  var dateEl = document.getElementById('time-date');
+  if (!clock) return;
+  var weekdays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function setBar(fillId, pctId, pct) {
+    var fill = document.getElementById(fillId);
+    var lab = document.getElementById(pctId);
+    if (fill) fill.style.width = pct.toFixed(2) + '%';
+    if (lab) lab.textContent = pct.toFixed(1) + '%';
+  }
+  function tick() {
+    var now = new Date();
+    clock.textContent = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + ':' + pad2(now.getSeconds());
+    if (dateEl) dateEl.textContent = now.getFullYear() + '年' + (now.getMonth() + 1) + '月' + now.getDate() + '日 · ' + weekdays[now.getDay()];
+    var dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var dayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+    var yearStart = new Date(now.getFullYear(), 0, 1).getTime();
+    var yearEnd = new Date(now.getFullYear() + 1, 0, 1).getTime();
+    var dayPct = Math.min(100, Math.max(0, (now.getTime() - dayStart) / (dayEnd - dayStart) * 100));
+    var yearPct = Math.min(100, Math.max(0, (now.getTime() - yearStart) / (yearEnd - yearStart) * 100));
+    setBar('day-fill', 'day-pct', dayPct);
+    setBar('year-fill', 'year-pct', yearPct);
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
+(function(){
+  var last = null;
+  try { last = JSON.parse(localStorage.getItem('blog-last-read') || 'null'); } catch (e) {}
+  if (!last || !last.slug) return;
+  var cards = document.querySelectorAll('.post-card');
+  Array.prototype.forEach.call(cards, function(card){
+    var link = card.querySelector('.post-card__link');
+    if (!link) return;
+    var href = link.getAttribute('href') || '';
+    if (href === 'articles/' + last.slug + '.html' || href.indexOf(last.slug + '.html') !== -1) {
+      card.classList.add('is-recent');
+      var tag = card.querySelector('.recent-tag');
+      if (tag) tag.hidden = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>
